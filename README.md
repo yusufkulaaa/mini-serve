@@ -39,6 +39,13 @@ Apple silicon runner, Metal included. No performance number comes from CI.
 
 ## Run
 
+Run the scheduler, cache, and malformed runner-output regression tests with Python 3.12.
+This suite uses a fake model and runs without Metal or downloaded weights.
+
+```bash
+python -m unittest -v tests.test_scheduler
+```
+
 Requirements: macOS on Apple silicon, Xcode command line tools, CMake ≥ 3.28,
 [uv](https://docs.astral.sh/uv/) (Python 3.12 venv), network access for the first build (kv-cache-bench
 source; ~270 MB of weights, which `make weights` puts in the standard Hugging Face cache,
@@ -332,6 +339,11 @@ What the tables say:
 The code, tests and documentation of this repository were written by the AI agent Claude Code
 (Anthropic), working from Rabiya's problem statement and under her direction: she set the task, the
 constraints (model, kernel commit, what to measure), and reviewed and accepted the results.
+
+Yusuf Kula's portfolio update, developed with OpenAI Codex, checks runner output
+length before changing request or KV-cache state and adds a regression test for
+short and long outputs. The benchmark numbers are archived upstream measurements.
+[Source repository](https://github.com/chipontix/mini-serve)
 
 ## License
 

@@ -137,6 +137,29 @@ class SchedulerTest(unittest.TestCase):
         for s in seqs:
             self.assertEqual(s.output, reference(s.prompt, s.max_tokens), f"seq {s.id}")
 
+    def test_runner_token_count_mismatch_leaves_batch_retryable(self):
+        pool, scheduler, _ = make()
+        seqs = [Sequence([1, 2, 3, 4], max_tokens=1), Sequence([5, 6, 7, 8], max_tokens=1)]
+        for seq in seqs:
+            scheduler.add(seq)
+        batch = scheduler.schedule()
+        refs = pool.ref.copy()
+
+        for tokens in ([11], [11, 12, 13]):
+            with self.subTest(tokens=tokens):
+                with self.assertRaisesRegex(ValueError, "expected 2 runner tokens"):
+                    scheduler.update(batch, tokens)
+                self.assertEqual(scheduler.running, seqs)
+                self.assertEqual(pool.ref, refs)
+                self.assertEqual(pool.by_hash, {})
+                for seq in seqs:
+                    self.assertEqual(seq.num_computed, 0)
+                    self.assertEqual(seq.output, [])
+
+        self.assertEqual(scheduler.update(batch, [11, 12]), seqs)
+        self.assertEqual([seq.output for seq in seqs], [[11], [12]])
+        assert_pool_clean(self, pool)
+
     def test_continuous_matches_reference_and_shares_prefix(self):
         rng = random.Random(1)
         pool, _, llm = make()

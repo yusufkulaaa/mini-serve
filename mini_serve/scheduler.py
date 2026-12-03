@@ -216,7 +216,10 @@ class Scheduler:
     # ------------------------------------------------------------------------------ update
 
     def update(self, batch: Batch, next_tokens, now=None):
-        """Record the sampled token of every item. Returns the sequences that finished."""
+        """Consume one runner token per batch item and return the finished sequences."""
+        expected = len(batch.items)
+        if len(next_tokens) != expected:
+            raise ValueError(f"expected {expected} runner tokens, got {len(next_tokens)}")
         now = time.perf_counter() if now is None else now
         P = self.pool.page_size
         done = []
