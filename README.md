@@ -345,6 +345,8 @@ length before changing request or KV-cache state and adds a regression test for
 short and long outputs. The benchmark numbers are archived upstream measurements.
 [Source repository](https://github.com/chipontix/mini-serve)
 
+Private contact details and machine-local paths were redacted for this portfolio edition. Some commit IDs differ from the upstream history.
+
 ## License
 
 MIT, see [LICENSE](LICENSE). The model weights (Apache-2.0) are downloaded at build time and not
